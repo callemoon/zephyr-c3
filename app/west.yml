@@ -11,6 +11,7 @@ manifest:
         name-allowlist:
           - cmsis
           - hal_espressif
+          - mbedtls
           - picolibc
 
   self:

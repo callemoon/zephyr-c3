@@ -1,3 +1,7 @@
+&wifi {
+	status = "okay";
+};
+
 / {
 	chosen {
 		zephyr,console = &usb_serial;

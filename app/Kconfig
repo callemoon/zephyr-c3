@@ -1,0 +1,9 @@
+mainmenu "Zephyr C3 application"
+
+config APP_WIFI_SSID
+	string "Wi-Fi SSID"
+
+config APP_WIFI_PSK
+	string "Wi-Fi password (WPA2-PSK)"
+
+source "Kconfig.zephyr"

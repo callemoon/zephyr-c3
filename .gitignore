@@ -5,3 +5,4 @@
 /tools/
 /build/
 /.venv/
+/app/wifi.conf
