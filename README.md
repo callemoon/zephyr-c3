@@ -1,35 +1,35 @@
 # zephyr-c3
 
-Grundläggande Zephyr-projekt för ESP32-C3. Appen blinkar en LED på GPIO4 varje 500 ms, kopplar upp sig mot Wi-Fi (WPA2-PSK med DHCP) och loggar `tick` och IP-adressen över USB-serial.
+Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 ms, connects to Wi-Fi (WPA2-PSK with DHCP) and logs `tick` and the IP address over USB serial.
 
-## Hårdvara
+## Hardware
 
-- ESP32-C3FH4 med USB-C direkt mot chippets USB-serial/JTAG (visas som en COM-port, VID 303A, PID 1001).
-- LED1 med R8 (680 Ω) mellan GPIO4 och GND, alltså aktiv hög.
-- Kortprofilen `esp32c3_devkitm` används eftersom ingen egen board-definition finns. Den räcker för den här appen.
+- ESP32-C3FH4 with USB-C connected directly to the chip's USB serial/JTAG (shows up as a COM port, VID 303A, PID 1001).
+- LED1 with R8 (680 Ω) between GPIO4 and GND, i.e. active high.
+- The `esp32c3_devkitm` board profile is used because there is no custom board definition. It is sufficient for this app.
 
-## Struktur
+## Structure
 
-| Fil | Innehåll |
+| File | Contents |
 | --- | --- |
-| `app/west.yml` | West-manifest: Zephyr v4.1.0 och bara modulerna `cmsis`, `hal_espressif`, `mbedtls` och `picolibc` |
-| `app/CMakeLists.txt`, `app/prj.conf` | Bygginställningar (logg, GPIO, nätverk, Wi-Fi) |
-| `app/Kconfig`, `app/wifi.conf.example` | Kconfig-alternativ `APP_WIFI_SSID` och `APP_WIFI_PSK` samt mall för dem |
-| `app/wifi.conf` | Dina Wi-Fi-uppgifter (finns i `.gitignore`, skapas lokalt) |
-| `app/app.overlay` | Devicetree: `led0` på `gpio0` pin 4, Wi-Fi påslaget, konsol och shell på `usb_serial` |
-| `app/src/main.c` | Växlar LED:en var 500:e ms, ansluter till Wi-Fi med återanslutning och loggar IP-adressen |
-| `env.ps1` | Sätter upp PATH, venv, `ZEPHYR_BASE` och SDK-sökvägar (PowerShell) |
+| `app/west.yml` | West manifest: Zephyr v4.1.0 and only the modules `cmsis`, `hal_espressif`, `mbedtls` and `picolibc` |
+| `app/CMakeLists.txt`, `app/prj.conf` | Build settings (logging, GPIO, networking, Wi-Fi) |
+| `app/Kconfig`, `app/wifi.conf.example` | Kconfig options `APP_WIFI_SSID` and `APP_WIFI_PSK` and a template for them |
+| `app/wifi.conf` | Your Wi-Fi credentials (listed in `.gitignore`, created locally) |
+| `app/app.overlay` | Devicetree: `led0` on `gpio0` pin 4, Wi-Fi enabled, console and shell on `usb_serial` |
+| `app/src/main.c` | Toggles the LED every 500 ms, connects to Wi-Fi with reconnection and logs the IP address |
+| `env.ps1` | Sets up PATH, venv, `ZEPHYR_BASE` and SDK paths (PowerShell) |
 
-Repot är ett west-workspace: `app/` är manifest-katalogen. `zephyr/`, `modules/`, `tools/`, `build/` och `.venv/` hämtas eller genereras lokalt och ligger i `.gitignore`.
+The repo is a west workspace: `app/` is the manifest directory. `zephyr/`, `modules/`, `tools/`, `build/` and `.venv/` are fetched or generated locally and are listed in `.gitignore`.
 
 ## Installation (Windows)
 
-1. Installera verktyg:
+1. Install tools:
    ```powershell
    winget install Kitware.CMake Ninja-build.Ninja oss-winget.dtc Git.Git Python.Python.3.12
    ```
-   Bygget har provats med Python 3.14.2.
-2. Skapa venv och hämta Zephyr:
+   The build has been tested with Python 3.14.2.
+2. Create the venv and fetch Zephyr:
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
@@ -40,10 +40,10 @@ Repot är ett west-workspace: `app/` är manifest-katalogen. `zephyr/`, `modules
    pip install -r zephyr\scripts\requirements-base.txt
    west blobs fetch hal_espressif
    ```
-3. Installera Zephyr SDK 0.17.0 med RISC-V-toolchain till `tools\zephyr-sdk-0.17.0`.
-   `west sdk install` fungerade inte med CMake 4.x. Hämta i stället `zephyr-sdk-0.17.0_windows-x86_64_minimal.7z` och `toolchain_windows-x86_64_riscv64-zephyr-elf.7z` från [sdk-ng v0.17.0](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.17.0), packa upp dem med `py7zr` och flytta `riscv64-zephyr-elf` in i `zephyr-sdk-0.17.0`.
+3. Install Zephyr SDK 0.17.0 with the RISC-V toolchain into `tools\zephyr-sdk-0.17.0`.
+   `west sdk install` did not work with CMake 4.x. Instead, download `zephyr-sdk-0.17.0_windows-x86_64_minimal.7z` and `toolchain_windows-x86_64_riscv64-zephyr-elf.7z` from [sdk-ng v0.17.0](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.17.0), extract them with `py7zr` and move `riscv64-zephyr-elf` into `zephyr-sdk-0.17.0`.
 
-## Bygga och flasha
+## Build and flash
 
 ```powershell
 . .\env.ps1
@@ -51,21 +51,21 @@ west build -b esp32c3_devkitm app
 west flash --esp-device COM55
 ```
 
-`env.ps1` lägger `.PY` i `PATHEXT`. Det behövs för att `west flash` ska hitta `esptool.py` på Windows.
+`env.ps1` adds `.PY` to `PATHEXT`. This is needed for `west flash` to find `esptool.py` on Windows.
 
-Byt `COM55` mot kortets port. Loggen läses på samma port med 115200 baud, till exempel i valfri seriell terminal.
+Replace `COM55` with the board's port. The log is read on the same port at 115200 baud, for example in any serial terminal.
 
 ## Wi-Fi
 
-Kopiera `app/wifi.conf.example` till `app/wifi.conf` och fyll i SSID och lösenord. Filen läggs automatiskt till i bygget om den finns och ligger i `.gitignore`. `west blobs fetch hal_espressif` måste ha körts (Espressifs Wi-Fi-bibliotek är binärblobbar).
+Copy `app/wifi.conf.example` to `app/wifi.conf` and fill in the SSID and password. The file is added to the build automatically if it exists and is listed in `.gitignore`. `west blobs fetch hal_espressif` must have been run (Espressif's Wi-Fi libraries are binary blobs).
 
-Efter en ändring av `wifi.conf` behöver bygget göras om med `west build -p always`.
+After changing `wifi.conf`, the build must be redone with `west build -p always`.
 
-## Anpassa
+## Customization
 
-- Annan LED-pin eller polaritet: ändra `gpios` i `app/app.overlay` (`GPIO_ACTIVE_HIGH` eller `GPIO_ACTIVE_LOW`).
-- Konsol på UART0 i stället för USB: ta bort `chosen`-blocket i overlayen.
+- Different LED pin or polarity: change `gpios` in `app/app.overlay` (`GPIO_ACTIVE_HIGH` or `GPIO_ACTIVE_LOW`).
+- Console on UART0 instead of USB: remove the `chosen` block in the overlay.
 
 ## Status
 
-Bygget, flashningen och Wi-Fi är provade på ett ESP32-C3 (revision v0.4). Kortet kopplar upp sig mot nätverket, får IP-adress via DHCP och loggen visas på COM-porten. Anslutningen försöker igen var 5:e sekund om den misslyckas eller bryts.
+Build, flashing and Wi-Fi have been tested on an ESP32-C3 (revision v0.4). The board connects to the network, gets an IP address via DHCP and the log is shown on the COM port. The connection is retried every 5 seconds if it fails or drops.
