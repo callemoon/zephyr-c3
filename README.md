@@ -12,7 +12,7 @@ Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 
 
 | File | Contents |
 | --- | --- |
-| `app/west.yml` | West manifest: Zephyr v4.1.0 and only the modules `cmsis`, `hal_espressif`, `mbedtls` and `picolibc` |
+| `app/west.yml` | West manifest: Zephyr v4.5.0 and only the modules `cmsis`, `hal_espressif`, `mbedtls`, `tf-psa-crypto` and `picolibc` |
 | `app/CMakeLists.txt`, `app/prj.conf` | Build settings (logging, GPIO, networking, Wi-Fi) |
 | `app/Kconfig`, `app/wifi.conf.example` | Kconfig options `APP_WIFI_SSID` and `APP_WIFI_PSK` and a template for them |
 | `app/wifi.conf` | Your Wi-Fi credentials (listed in `.gitignore`, created locally) |
@@ -40,8 +40,8 @@ The repo is a west workspace: `app/` is the manifest directory. `zephyr/`, `modu
    pip install -r zephyr\scripts\requirements-base.txt
    west blobs fetch hal_espressif
    ```
-3. Install Zephyr SDK 0.17.0 with the RISC-V toolchain into `tools\zephyr-sdk-0.17.0`.
-   `west sdk install` did not work with CMake 4.x. Instead, download `zephyr-sdk-0.17.0_windows-x86_64_minimal.7z` and `toolchain_windows-x86_64_riscv64-zephyr-elf.7z` from [sdk-ng v0.17.0](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.17.0), extract them with `py7zr` and move `riscv64-zephyr-elf` into `zephyr-sdk-0.17.0`.
+3. Install Zephyr SDK 1.0.1 with the RISC-V toolchain into `tools\zephyr-sdk-1.0.1`.
+   `west sdk install` did not work with CMake 4.x. Instead, download `zephyr-sdk-1.0.1_windows-x86_64_minimal.7z` and `toolchain_gnu_windows-x86_64_riscv64-zephyr-elf.7z` from [sdk-ng v1.0.1](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v1.0.1), extract them with `py7zr` and move the extracted `riscv64-zephyr-elf` directory to `zephyr-sdk-1.0.1\gnu\riscv64-zephyr-elf`.
 
 ## Build and flash
 
