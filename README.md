@@ -1,11 +1,12 @@
 # zephyr-c3
 
-Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 ms, connects to Wi-Fi (WPA2-PSK with DHCP) and logs `tick` and the IP address over USB serial.
+Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 ms, outputs a 1 kHz 50% PWM signal on GPIO5, connects to Wi-Fi (WPA2-PSK with DHCP) and logs `tick` and the IP address over USB serial.
 
 ## Hardware
 
 - ESP32-C3FH4 with USB-C connected directly to the chip's USB serial/JTAG (shows up as a COM port, VID 303A, PID 1001).
 - LED1 with R8 (680 Ω) between GPIO4 and GND, i.e. active high.
+- GPIO5 outputs a configurable PWM signal.
 - The `esp32c3_devkitm` board profile is used because there is no custom board definition. It is sufficient for this app.
 
 ## Structure
@@ -16,8 +17,8 @@ Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 
 | `app/CMakeLists.txt`, `app/prj.conf` | Build settings (logging, GPIO, networking, Wi-Fi) |
 | `app/Kconfig`, `app/wifi.conf.example` | Kconfig options `APP_WIFI_SSID` and `APP_WIFI_PSK` and a template for them |
 | `app/wifi.conf` | Your Wi-Fi credentials (listed in `.gitignore`, created locally) |
-| `app/app.overlay` | Devicetree: `led0` on `gpio0` pin 4, Wi-Fi enabled, console and shell on `usb_serial` |
-| `app/src/main.c` | Toggles the LED every 500 ms, connects to Wi-Fi with reconnection and logs the IP address |
+| `app/app.overlay` | Devicetree: `led0` on `gpio0` pin 4, PWM on GPIO5, Wi-Fi enabled, console and shell on `usb_serial` |
+| `app/src/main.c` | Toggles the LED every 500 ms, controls the GPIO5 PWM, connects to Wi-Fi with reconnection and logs the IP address |
 | `env.ps1` | Sets up PATH, venv, `ZEPHYR_BASE` and SDK paths (PowerShell) |
 
 The repo is a west workspace: `app/` is the manifest directory. `zephyr/`, `modules/`, `tools/`, `build/` and `.venv/` are fetched or generated locally and are listed in `.gitignore`.
@@ -65,6 +66,7 @@ After changing `wifi.conf`, the build must be redone with `west build -p always`
 
 - Different LED pin or polarity: change `gpios` in `app/app.overlay` (`GPIO_ACTIVE_HIGH` or `GPIO_ACTIVE_LOW`).
 - Console on UART0 instead of USB: remove the `chosen` block in the overlay.
+- Set GPIO5 PWM over the USB serial shell with `pwm5 <frequency_hz> <duty_percent>`, for example `pwm5 1000 50`.
 
 ## Status
 

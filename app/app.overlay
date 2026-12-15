@@ -1,3 +1,5 @@
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
 &wifi {
 	status = "okay";
 };
@@ -19,5 +21,36 @@
 			gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
 			label = "LED 0";
 		};
+	};
+
+	pwmleds {
+		compatible = "pwm-leds";
+
+		gpio5_pwm: pwm_gpio5 {
+			pwms = <&ledc0 0 PWM_HZ(1000) PWM_POLARITY_NORMAL>;
+			label = "PWM GPIO 5";
+		};
+	};
+};
+
+&pinctrl {
+	ledc0_gpio5: ledc0_gpio5 {
+		group1 {
+			pinmux = <LEDC_CH0_GPIO5>;
+			output-enable;
+		};
+	};
+};
+
+&ledc0 {
+	pinctrl-0 = <&ledc0_gpio5>;
+	pinctrl-names = "default";
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel0@0 {
+		reg = <0>;
+		timer = <0>;
 	};
 };

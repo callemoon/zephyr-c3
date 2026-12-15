@@ -1,10 +1,14 @@
 #include <string.h>
+#include <errno.h>
+#include <stdlib.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/pwm.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/net_event.h>
 #include <zephyr/net/wifi_mgmt.h>
+#include <zephyr/shell/shell.h>
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
@@ -15,11 +19,66 @@ LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 #define BLINK_PRIORITY 7
 
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+static const struct pwm_dt_spec gpio5_pwm = PWM_DT_SPEC_GET(DT_NODELABEL(gpio5_pwm));
 
 static struct net_mgmt_event_callback wifi_cb;
 static struct net_mgmt_event_callback ipv4_cb;
 static struct k_work_delayable wifi_connect_work;
 static struct k_work_delayable rssi_work;
+
+static bool parse_uint32(const char *arg, uint32_t *value)
+{
+	char *end;
+	unsigned long parsed;
+
+	if (*arg == '\0' || *arg == '-') {
+		return false;
+	}
+
+	errno = 0;
+	parsed = strtoul(arg, &end, 10);
+	if (end == arg || *end != '\0' || errno == ERANGE || parsed > UINT32_MAX) {
+		return false;
+	}
+
+	*value = parsed;
+	return true;
+}
+
+static int cmd_pwm5(const struct shell *sh, size_t argc, char **argv)
+{
+	uint32_t frequency_hz;
+	uint32_t duty_percent;
+	uint32_t period_ns;
+	uint32_t pulse_ns;
+	int ret;
+
+	if (!parse_uint32(argv[1], &frequency_hz) ||
+	    !parse_uint32(argv[2], &duty_percent) ||
+	    frequency_hz == 0 || frequency_hz > 1000000000U || duty_percent > 100) {
+		shell_error(sh, "Usage: pwm5 <frequency_hz: 1..1000000000> <duty_percent: 0..100>");
+		return -EINVAL;
+	}
+
+	if (!pwm_is_ready_dt(&gpio5_pwm)) {
+		shell_error(sh, "PWM device is not ready");
+		return -ENODEV;
+	}
+
+	period_ns = 1000000000U / frequency_hz;
+	pulse_ns = ((uint64_t)period_ns * duty_percent) / 100U;
+	ret = pwm_set_dt(&gpio5_pwm, period_ns, pulse_ns);
+	if (ret < 0) {
+		shell_error(sh, "Failed to set PWM: %d", ret);
+		return ret;
+	}
+
+	shell_print(sh, "GPIO 5 PWM set to %u Hz, %u%%", frequency_hz, duty_percent);
+	return 0;
+}
+
+SHELL_CMD_ARG_REGISTER(pwm5, NULL, "Set GPIO 5 PWM: <frequency_hz> <duty_percent>",
+		       cmd_pwm5, 3, 0);
 
 static void rssi_report(struct k_work *work)
 {
@@ -130,6 +189,16 @@ K_THREAD_DEFINE(blink_tid, BLINK_STACK_SIZE, blink_thread, NULL, NULL, NULL,
 int main(void)
 {
 	LOG_INF("Hello from %s", CONFIG_BOARD_TARGET);
+
+	if (!pwm_is_ready_dt(&gpio5_pwm)) {
+		LOG_ERR("GPIO 5 PWM device is not ready");
+	} else {
+		int ret = pwm_set_dt(&gpio5_pwm, gpio5_pwm.period, gpio5_pwm.period / 2);
+
+		if (ret < 0) {
+			LOG_ERR("GPIO 5 PWM configure failed: %d", ret);
+		}
+	}
 
 	net_mgmt_init_event_callback(&wifi_cb, wifi_event_handler,
 				     NET_EVENT_WIFI_CONNECT_RESULT |
