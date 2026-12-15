@@ -67,7 +67,7 @@ static void wifi_connect(struct k_work *work)
 	}
 }
 
-static void wifi_event_handler(struct net_mgmt_event_callback *cb, uint32_t event,
+static void wifi_event_handler(struct net_mgmt_event_callback *cb, uint64_t event,
 			       struct net_if *iface)
 {
 	switch (event) {
@@ -91,7 +91,7 @@ static void wifi_event_handler(struct net_mgmt_event_callback *cb, uint32_t even
 	}
 }
 
-static void ipv4_event_handler(struct net_mgmt_event_callback *cb, uint32_t event,
+static void ipv4_event_handler(struct net_mgmt_event_callback *cb, uint64_t event,
 			       struct net_if *iface)
 {
 	if (event == NET_EVENT_IPV4_ADDR_ADD) {

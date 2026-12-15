@@ -6,12 +6,13 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: v4.1.0
+      revision: v4.5.0
       import:
         name-allowlist:
           - cmsis
           - hal_espressif
           - mbedtls
+          - tf-psa-crypto
           - picolibc
 
   self:

@@ -4,5 +4,5 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Env
 & "$root\.venv\Scripts\Activate.ps1"
 $env:ZEPHYR_BASE = "$root\zephyr"
 $env:ZEPHYR_TOOLCHAIN_VARIANT = 'zephyr'
-$env:ZEPHYR_SDK_INSTALL_DIR = "$root\tools\zephyr-sdk-0.17.0"
+$env:ZEPHYR_SDK_INSTALL_DIR = "$root\tools\zephyr-sdk-1.0.1"
 $env:PATHEXT += ';.PY'
