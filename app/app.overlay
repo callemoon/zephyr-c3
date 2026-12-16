@@ -1,5 +1,9 @@
 #include <zephyr/dt-bindings/pwm/pwm.h>
 
+&cpu0 {
+	clock-frequency = <80000000>;
+};
+
 &wifi {
 	status = "okay";
 };

@@ -9,6 +9,7 @@ Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 
 - GPIO5 outputs a configurable PWM signal.
 - JSN-SR04T uses GPIO6 for trigger and GPIO7 for echo.
 - The `esp32c3_devkitm` board profile is used because there is no custom board definition. It is sufficient for this app.
+- The CPU runs at 80 MHz.
 
 ## Structure
 
@@ -56,6 +57,7 @@ west flash --esp-device COM55
 `env.ps1` adds `.PY` to `PATHEXT`. This is needed for `west flash` to find `esptool.py` on Windows.
 
 Replace `COM55` with the board's port. The log is read on the same port at 115200 baud, for example in any serial terminal.
+CPU load is logged every five seconds as the fraction of time spent outside idle.
 
 ## Wi-Fi
 
