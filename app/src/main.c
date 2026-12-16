@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/pwm.h>
+#include <zephyr/drivers/sensor.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/net_event.h>
@@ -20,6 +21,7 @@ LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct pwm_dt_spec gpio5_pwm = PWM_DT_SPEC_GET(DT_NODELABEL(gpio5_pwm));
+static const struct device *const ultrasonic = DEVICE_DT_GET(DT_NODELABEL(ultrasonic));
 
 static struct net_mgmt_event_callback wifi_cb;
 static struct net_mgmt_event_callback ipv4_cb;
@@ -79,6 +81,37 @@ static int cmd_pwm5(const struct shell *sh, size_t argc, char **argv)
 
 SHELL_CMD_ARG_REGISTER(pwm5, NULL, "Set GPIO 5 PWM: <frequency_hz> <duty_percent>",
 		       cmd_pwm5, 3, 0);
+
+static int cmd_distance(const struct shell *sh, size_t argc, char **argv)
+{
+	struct sensor_value distance;
+	int32_t distance_mm;
+	int ret;
+
+	if (!device_is_ready(ultrasonic)) {
+		shell_error(sh, "Ultrasonic sensor is not ready");
+		return -ENODEV;
+	}
+
+	ret = sensor_sample_fetch(ultrasonic);
+	if (ret < 0) {
+		shell_error(sh, "Distance measurement failed: %d", ret);
+		return ret;
+	}
+
+	ret = sensor_channel_get(ultrasonic, SENSOR_CHAN_DISTANCE, &distance);
+	if (ret < 0) {
+		shell_error(sh, "Failed to read distance: %d", ret);
+		return ret;
+	}
+
+	distance_mm = (int32_t)sensor_value_to_milli(&distance);
+	shell_print(sh, "Distance: %d.%d cm", distance_mm / 10, distance_mm % 10);
+	return 0;
+}
+
+SHELL_CMD_ARG_REGISTER(distance, NULL, "Measure distance with the JSN-SR04T",
+		       cmd_distance, 1, 0);
 
 static void rssi_report(struct k_work *work)
 {

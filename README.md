@@ -7,6 +7,7 @@ Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 
 - ESP32-C3FH4 with USB-C connected directly to the chip's USB serial/JTAG (shows up as a COM port, VID 303A, PID 1001).
 - LED1 with R8 (680 Ω) between GPIO4 and GND, i.e. active high.
 - GPIO5 outputs a configurable PWM signal.
+- JSN-SR04T uses GPIO6 for trigger and GPIO7 for echo.
 - The `esp32c3_devkitm` board profile is used because there is no custom board definition. It is sufficient for this app.
 
 ## Structure
@@ -17,8 +18,8 @@ Basic Zephyr project for the ESP32-C3. The app blinks an LED on GPIO4 every 500 
 | `app/CMakeLists.txt`, `app/prj.conf` | Build settings (logging, GPIO, networking, Wi-Fi) |
 | `app/Kconfig`, `app/wifi.conf.example` | Kconfig options `APP_WIFI_SSID` and `APP_WIFI_PSK` and a template for them |
 | `app/wifi.conf` | Your Wi-Fi credentials (listed in `.gitignore`, created locally) |
-| `app/app.overlay` | Devicetree: `led0` on `gpio0` pin 4, PWM on GPIO5, Wi-Fi enabled, console and shell on `usb_serial` |
-| `app/src/main.c` | Toggles the LED every 500 ms, controls the GPIO5 PWM, connects to Wi-Fi with reconnection and logs the IP address |
+| `app/app.overlay` | Devicetree: `led0` on `gpio0` pin 4, PWM on GPIO5, JSN-SR04T on GPIO6/7, Wi-Fi enabled, console and shell on `usb_serial` |
+| `app/src/main.c` | Toggles the LED every 500 ms, controls the GPIO5 PWM, measures distance with the JSN-SR04T, connects to Wi-Fi with reconnection and logs the IP address |
 | `env.ps1` | Sets up PATH, venv, `ZEPHYR_BASE` and SDK paths (PowerShell) |
 
 The repo is a west workspace: `app/` is the manifest directory. `zephyr/`, `modules/`, `tools/`, `build/` and `.venv/` are fetched or generated locally and are listed in `.gitignore`.
@@ -67,6 +68,9 @@ After changing `wifi.conf`, the build must be redone with `west build -p always`
 - Different LED pin or polarity: change `gpios` in `app/app.overlay` (`GPIO_ACTIVE_HIGH` or `GPIO_ACTIVE_LOW`).
 - Console on UART0 instead of USB: remove the `chosen` block in the overlay.
 - Set GPIO5 PWM over the USB serial shell with `pwm5 <frequency_hz> <duty_percent>`, for example `pwm5 1000 50`.
+- Measure distance over the shell with `distance`. The JSN-SR04T uses the Zephyr HC-SR04 driver, which supports its trigger/echo interface.
+
+Power the JSN-SR04T from its rated supply and connect its ground to the ESP32-C3 ground. Its Echo output can be 5 V; use a level shifter or voltage divider so GPIO7 never receives more than 3.3 V. Trigger is GPIO6. GPIO6/GPIO7 can be changed in `app/app.overlay` to match your wiring.
 
 ## Status
 
